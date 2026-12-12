@@ -5,15 +5,20 @@
 <title>LughaCare Secure Recorder</title>
 <style>
 :root{color-scheme:dark;--bg:#090e13;--panel:#111a22;--line:#263744;--ink:#edf4f7;--muted:#93a6b2;--accent:#56d6b2;--danger:#ff737d}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#173a3c 0%,#0b141b 45%,var(--bg) 80%);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:18px}.wrap{width:min(100%,480px)}.brand{display:flex;align-items:center;gap:11px;margin:0 0 18px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#65e2bf,#168a7b);display:grid;place-items:center;color:#06231e;font-size:22px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:12px}.panel{background:linear-gradient(155deg,#14202a,#101820);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 14px 36px #0006}h1{font-size:23px;margin:0 0 8px}p{color:#b4c2ca;line-height:1.55}.tag{display:inline-block;border:1px solid #285c55;background:#193c3b;color:#82ebd0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}.sentence{font-size:13px;color:var(--muted);margin:15px 0}.actions{display:grid;gap:10px;margin-top:18px}button{width:100%;border:1px solid transparent;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#5de0bd,#28ae99);color:#06231e;font:700 14px system-ui;cursor:pointer}button.secondary{background:#1b2b36;border-color:#344957;color:#dce8ed}button.danger{background:#4a2730;border-color:#733c48;color:#ffe9ec}button:disabled{opacity:.45;cursor:not-allowed}audio{width:100%;margin-top:16px}.status{min-height:22px;margin-top:13px;font-size:13px;color:var(--muted);line-height:1.5}.error{color:var(--danger)}.ok{color:var(--accent)}.hidden{display:none!important}.privacy{font-size:12px;color:#81939e;margin-top:18px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#173a3c 0%,#0b141b 45%,var(--bg) 80%);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:18px}.wrap{width:min(100%,480px)}.brand{display:flex;align-items:center;gap:11px;margin:0 0 18px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#65e2bf,#168a7b);display:grid;place-items:center;color:#06231e;font-size:22px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:12px}.panel{background:linear-gradient(155deg,#14202a,#101820);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 14px 36px #0006}h1{font-size:23px;margin:0 0 8px}p{color:#b4c2ca;line-height:1.55}.tag{display:inline-block;border:1px solid #285c55;background:#193c3b;color:#82ebd0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}.sentence{font-size:13px;color:var(--muted);margin:15px 0}.sentence-card{margin:18px 0 14px;padding:16px 14px;border:1px solid #31534f;border-radius:15px;background:linear-gradient(145deg,#102a2a,#13232b)}.sentence-label{font-size:12px;color:#82ebd0;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}.sentence-text{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Jameel Noori Nastaleeq",serif;direction:rtl;text-align:center;font-size:27px;line-height:2.05;color:#f3f8fa;overflow-wrap:anywhere}.sentence-help{font-size:12px;color:#a8b8c1;text-align:center;margin:10px 0 0}@media(max-width:420px){body{padding:12px}.panel{padding:17px}.sentence-text{font-size:25px;line-height:2}}.actions{display:grid;gap:10px;margin-top:18px}button{width:100%;border:1px solid transparent;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#5de0bd,#28ae99);color:#06231e;font:700 14px system-ui;cursor:pointer}button.secondary{background:#1b2b36;border-color:#344957;color:#dce8ed}button.danger{background:#4a2730;border-color:#733c48;color:#ffe9ec}button:disabled{opacity:.45;cursor:not-allowed}audio{width:100%;margin-top:16px}.status{min-height:22px;margin-top:13px;font-size:13px;color:var(--muted);line-height:1.5}.error{color:var(--danger)}.ok{color:var(--accent)}.hidden{display:none!important}.privacy{font-size:12px;color:#81939e;margin-top:18px}
 </style>
 </head>
 <body><main class="wrap">
 <div class="brand"><div class="logo">◖</div><div><strong>LughaCare</strong><small>Secure microphone recorder</small></div></div>
 <section class="panel">
   <div class="tag" id="participant">Participant</div> <div class="tag" id="sentence">Sentence</div>
-  <h1>Record your sentence</h1>
-  <p>This recorder opens in its own secure browser tab, outside the Google Apps Script frame. Your microphone is used only after you press the button below.</p>
+  <h1>Read this sentence</h1>
+  <div class="sentence-card" aria-live="polite">
+    <div class="sentence-label">Your sentence · Keep this visible while recording</div>
+    <div class="sentence-text" id="sentenceText" lang="ur" dir="rtl">جملہ لوڈ ہو رہا ہے…</div>
+    <div class="sentence-help">Read the exact Urdu sentence above. You do not need to return to the survey page to remember it.</div>
+  </div>
+  <p>This secure recorder opens separately so your browser can use the microphone. Your sentence stays visible on this screen while you record.</p>
   <div class="sentence">When finished, listen to your recording and press <b>Use recording</b> to send it back to your LughaCare survey.</div>
   <div class="actions">
     <button id="enable">Enable microphone</button>
@@ -27,9 +32,9 @@
 </section></main>
 <script>
 'use strict';
-const params=new URLSearchParams(location.search),nonce=params.get('nonce')||'',sentenceId=params.get('sentenceId')||'',participant=params.get('participant')||'';
+const params=new URLSearchParams(location.search),nonce=params.get('nonce')||'',sentenceId=params.get('sentenceId')||'',participant=params.get('participant')||'',sentenceText=params.get('sentenceText')||'';
 const $=id=>document.getElementById(id);let stream=null,recorder=null,chunks=[],blob=null,objectUrl='';
-$('participant').textContent=participant||'Participant';$('sentence').textContent=sentenceId||'Sentence';
+$('participant').textContent=participant||'Participant';$('sentence').textContent=sentenceId||'Sentence';$('sentenceText').textContent=sentenceText||'جملہ دستیاب نہیں۔ براہِ کرم سروے پر واپس جائیں اور دوبارہ کوشش کریں۔';
 function status(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
 function send(type,extra={}){ if(!window.opener||window.opener.closed){status('The survey tab is no longer available. Close this window and reopen Record from the survey.','error');return false;}window.opener.postMessage({type,nonce,sentenceId,...extra},'*');return true; }
 function fail(error){const name=error&&error.name||'MicrophoneError';let msg='Microphone access failed.';
@@ -64,5 +69,5 @@ $('use').addEventListener('click',async()=>{
 });
 $('cancel').addEventListener('click',()=>{send('LUGHACARE_RECORDER_CANCELLED');if(stream)stream.getTracks().forEach(t=>t.stop());window.close();});
 window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(objectUrl)URL.revokeObjectURL(objectUrl);});
-if(!nonce||!sentenceId||!participant){$('enable').disabled=true;$('record').disabled=true;status('Invalid recorder launch. Return to the survey and click Record sentence again.','error');}
+if(!nonce||!sentenceId||!participant||!sentenceText){$('enable').disabled=true;$('record').disabled=true;status('The sentence could not be loaded. Return to the survey and tap Record sentence again.','error');}
 </script></body></html>
