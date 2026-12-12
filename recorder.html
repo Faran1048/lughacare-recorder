@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LughaCare Secure Recorder</title>
+<style>
+:root{color-scheme:dark;--bg:#090e13;--panel:#111a22;--line:#263744;--ink:#edf4f7;--muted:#93a6b2;--accent:#56d6b2;--danger:#ff737d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#173a3c 0%,#0b141b 45%,var(--bg) 80%);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:18px}.wrap{width:min(100%,480px)}.brand{display:flex;align-items:center;gap:11px;margin:0 0 18px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#65e2bf,#168a7b);display:grid;place-items:center;color:#06231e;font-size:22px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:12px}.panel{background:linear-gradient(155deg,#14202a,#101820);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 14px 36px #0006}h1{font-size:23px;margin:0 0 8px}p{color:#b4c2ca;line-height:1.55}.tag{display:inline-block;border:1px solid #285c55;background:#193c3b;color:#82ebd0;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}.sentence{font-size:13px;color:var(--muted);margin:15px 0}.actions{display:grid;gap:10px;margin-top:18px}button{width:100%;border:1px solid transparent;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#5de0bd,#28ae99);color:#06231e;font:700 14px system-ui;cursor:pointer}button.secondary{background:#1b2b36;border-color:#344957;color:#dce8ed}button.danger{background:#4a2730;border-color:#733c48;color:#ffe9ec}button:disabled{opacity:.45;cursor:not-allowed}audio{width:100%;margin-top:16px}.status{min-height:22px;margin-top:13px;font-size:13px;color:var(--muted);line-height:1.5}.error{color:var(--danger)}.ok{color:var(--accent)}.hidden{display:none!important}.privacy{font-size:12px;color:#81939e;margin-top:18px}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand"><div class="logo">◖</div><div><strong>LughaCare</strong><small>Secure microphone recorder</small></div></div>
+<section class="panel">
+  <div class="tag" id="participant">Participant</div> <div class="tag" id="sentence">Sentence</div>
+  <h1>Record your sentence</h1>
+  <p>This recorder opens in its own secure browser tab, outside the Google Apps Script frame. Your microphone is used only after you press the button below.</p>
+  <div class="sentence">When finished, listen to your recording and press <b>Use recording</b> to send it back to your LughaCare survey.</div>
+  <div class="actions">
+    <button id="enable">Enable microphone</button>
+    <button id="record" class="secondary" disabled>● Start recording</button>
+    <button id="use" disabled>Use recording</button>
+    <button id="cancel" class="danger secondary">Cancel</button>
+  </div>
+  <audio id="preview" controls class="hidden"></audio>
+  <div id="status" class="status" role="status">Waiting for microphone permission.</div>
+  <div class="privacy">Your browser will show its normal microphone permission prompt. The audio is returned only to the survey tab that opened this recorder.</div>
+</section></main>
+<script>
+'use strict';
+const params=new URLSearchParams(location.search),nonce=params.get('nonce')||'',sentenceId=params.get('sentenceId')||'',participant=params.get('participant')||'';
+const $=id=>document.getElementById(id);let stream=null,recorder=null,chunks=[],blob=null,objectUrl='';
+$('participant').textContent=participant||'Participant';$('sentence').textContent=sentenceId||'Sentence';
+function status(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
+function send(type,extra={}){ if(!window.opener||window.opener.closed){status('The survey tab is no longer available. Close this window and reopen Record from the survey.','error');return false;}window.opener.postMessage({type,nonce,sentenceId,...extra},'*');return true; }
+function fail(error){const name=error&&error.name||'MicrophoneError';let msg='Microphone access failed.';
+ if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')msg='Microphone permission was denied, or this browser context is not allowed to use the microphone. In Chrome, allow microphone access for this recorder site and reload it.';
+ else if(name==='NotFoundError'||name==='DevicesNotFoundError')msg='No microphone was found. Connect or enable a microphone and try again.';
+ else if(name==='NotReadableError'||name==='TrackStartError')msg='The microphone is busy. Close other apps or tabs using it and try again.';
+ status(msg+' ('+name+')','error');send('LUGHACARE_RECORDER_ERROR',{message:msg,errorName:name});
+}
+function mimeType(){if(!window.MediaRecorder)throw new Error('This browser does not support MediaRecorder. Use a recent version of Chrome or Edge.');for(const t of ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
+$('enable').addEventListener('click',async()=>{
+ $('enable').disabled=true;
+ try{if(!window.isSecureContext)throw Object.assign(new Error('HTTPS is required.'),{name:'InsecureContext'});if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('Microphone API unavailable.'),{name:'NotAllowedError'});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  $('record').disabled=false;$('enable').textContent='✓ Microphone enabled';status('Microphone ready. Press Start recording when you are ready.','ok');
+ }catch(e){$('enable').disabled=false;fail(e);}
+});
+$('record').addEventListener('click',()=>{
+ if(!stream||!stream.getAudioTracks().some(t=>t.readyState==='live')){status('Enable the microphone first.','error');return;}
+ if(recorder&&recorder.state==='recording'){recorder.stop();$('record').textContent='● Start recording';return;}
+ try{const type=mimeType(),opts=type?{mimeType:type}:undefined;chunks=[];recorder=new MediaRecorder(stream,opts);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  recorder.onerror=e=>status('Recording failed: '+(e.error&&e.error.message||'Please try again.'),'error');
+  recorder.onstop=()=>{blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(!blob.size){status('No audio was captured. Please record again.','error');return;}if(blob.size>5*1024*1024){blob=null;status('Recording exceeds the 5 MB limit. Please record a shorter clip.','error');return;}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);$('preview').src=objectUrl;$('preview').classList.remove('hidden');$('use').disabled=false;status('Recording ready. Listen, then choose Use recording.','ok');};
+  recorder.start();$('record').textContent='■ Stop recording';$('use').disabled=true;status('Recording… press Stop when finished.');
+ }catch(e){status(e.message||'Could not start recording.','error');}
+});
+$('use').addEventListener('click',async()=>{
+ if(!blob)return; if(blob.size>5*1024*1024){status('Recording exceeds the 5 MB limit.','error');return;}
+ $('use').disabled=true;status('Sending recording to the survey tab…');
+ try{const buffer=await blob.arrayBuffer();const ok=send('LUGHACARE_AUDIO_READY',{mimeType:blob.type||'audio/webm',audio:buffer});if(ok){status('Recording sent. This tab will close.','ok');setTimeout(()=>window.close(),350);}else $('use').disabled=false;}
+ catch(e){$('use').disabled=false;status('Could not transfer the recording: '+e.message,'error');}
+});
+$('cancel').addEventListener('click',()=>{send('LUGHACARE_RECORDER_CANCELLED');if(stream)stream.getTracks().forEach(t=>t.stop());window.close();});
+window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(objectUrl)URL.revokeObjectURL(objectUrl);});
+if(!nonce||!sentenceId||!participant){$('enable').disabled=true;$('record').disabled=true;status('Invalid recorder launch. Return to the survey and click Record sentence again.','error');}
+</script></body></html>
